@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perfil - 40 Cartas</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animação suave de entrada de cards e dicas */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+
+    /* Animação de confetes na tela final */
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: 0;
+      width: 10px;
+      height: 18px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 50;
+      animation: confettiFall linear forwards;
+    }
+
+    /* Barra de rolagem sutil */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Container Principal (Mobile-first) -->
+  <div class="w-full max-w-lg mx-auto px-4 py-6 sm:py-8 pb-14">
+
+    <!-- Topo / Marca -->
+    <header class="text-center mb-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold tracking-wider uppercase mb-2">
+        <span>Edição Mobile</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span>60 Cartas</span>
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-amber-300 via-pink-400 to-indigo-400 bg-clip-text text-transparent">
+        PERFIL
+      </h1>
+      <p class="text-slate-300 text-sm mt-1">
+        Descubra quem ou o que eu sou com o mínimo de dicas!
+      </p>
+    </header>
+
+    <!-- =========================================================
+         TELA 1: LOBBY (Cadastro de Jogadores e Configurações)
+         ========================================================= -->
+    <section id="screen-lobby" class="space-y-4 animate-fade-up">
+      <!-- Card Jogadores -->
+      <div class="bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-3xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>👥</span> Jogadores
+          </h2>
+          <span id="player-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">
+            0 adicionados
+          </span>
+        </div>
+
+        <!-- Input de novo jogador -->
+        <div class="flex gap-2 mb-4">
+          <input
+            type="text"
+            id="input-player-name"
+            maxlength="22"
+            placeholder="Digite o nome do jogador..."
+            class="flex-1 bg-slate-800/90 border border-slate-600/70 text-white placeholder-slate-400 rounded-2xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+          />
+          <button
+            id="btn-add-player"
+            type="button"
+            class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold px-5 py-3 rounded-2xl shadow-lg shadow-indigo-600/30 transition shrink-0"
+          >
+            + Add
+          </button>
+        </div>
+
+        <!-- Lista de jogadores -->
+        <ul id="lobby-player-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></ul>
+        <p id="lobby-empty-hint" class="text-center text-slate-400 text-sm py-3 border border-dashed border-slate-700 rounded-2xl">
+          Adicione pelo menos 1 jogador para começar (2+ recomendado).
+        </p>
+      </div>
+
+      <!-- Card Configurações da Partida -->
+      <div class="bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-3xl p-5 shadow-2xl space-y-4">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <span>⚙️</span> Configurações
+        </h2>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-300 mb-2">Duração da partida</label>
+          <div class="grid grid-cols-5 gap-2" id="round-selector">
+            <button type="button" data-rounds="10" class="round-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-slate-700 bg-slate-800 text-slate-300 transition">10</button>
+            <button type="button" data-rounds="15" class="round-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-indigo-400 bg-indigo-600 text-white shadow-md transition">15</button>
+            <button type="button" data-rounds="20" class="round-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-slate-700 bg-slate-800 text-slate-300 transition">20</button>
+            <button type="button" data-rounds="40" class="round-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-slate-700 bg-slate-800 text-slate-300 transition">40</button>
+            <button type="button" data-rounds="60" class="round-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-slate-700 bg-slate-800 text-slate-300 transition">60</button>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between cursor-pointer bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700/60">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">🔀</span>
+            <div>
+              <span class="block text-sm font-semibold text-white">Embaralhar cartas</span>
+              <span class="block text-xs text-slate-400">Ordem aleatória em cada partida</span>
+            </div>
+          </div>
+          <input type="checkbox" id="toggle-shuffle" checked class="w-5 h-5 accent-indigo-500 rounded cursor-pointer" />
+        </label>
+      </div>
+
+      <!-- Botão Iniciar Jogo -->
+      <button
+        id="btn-start-game"
+        type="button"
+        class="w-full py-4 rounded-2xl font-extrabold text-lg text-slate-950 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 hover:brightness-105 active:scale-[0.98] shadow-xl shadow-amber-500/25 transition disabled:opacity-40 disabled:cursor-not-allowed"
+        disabled
+      >
+        🚀 Iniciar Jogo
+      </button>
+    </section>
+
+    <!-- =========================================================
+         TELA 2: JOGO ATIVO
+         ========================================================= -->
+    <section id="screen-game" class="hidden space-y-4">
+
+      <!-- Barra de Progresso e Jogador da Vez -->
+      <div class="bg-slate-900/80 backdrop-blur-md border border-slate-700/70 rounded-3xl p-4 shadow-xl space-y-3">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-300">
+          <span id="game-progress-text">Carta 1 de 15</span>
+          <span id="game-points-badge" class="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300">
+            Valendo 5 pts
+          </span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="game-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-pink-500 to-amber-400 transition-all duration-300" style="width: 10%"></div>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-800/80 rounded-2xl px-3.5 py-2.5 border border-slate-700/60">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span class="text-xs text-slate-400 uppercase font-semibold shrink-0">Vez de:</span>
+            <span id="current-player-name" class="text-sm sm:text-base font-extrabold text-white truncate">Jogador</span>
+          </div>
+          <span id="current-category-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/40 shrink-0 ml-2">
+            Pessoa
+          </span>
+        </div>
+      </div>
+
+      <!-- Card Principal da Carta e Dicas -->
+      <div class="bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="text-center">
+          <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Sou um(a)</p>
+          <h2 id="card-category-title" class="text-2xl sm:text-3xl font-black text-white mt-0.5">
+            Pessoa
+          </h2>
+        </div>
+
+        <!-- Lista de Dicas -->
+        <div id="hints-container" class="space-y-2.5"></div>
+
+        <!-- Botão Revelar Próxima Dica -->
+        <button
+          id="btn-reveal-hint"
+          type="button"
+          class="w-full py-3.5 rounded-2xl font-bold text-sm sm:text-base bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 text-indigo-100 active:scale-[0.98] transition flex items-center justify-center gap-2"
+        >
+          <span>💡 Revelar próxima dica</span>
+          <span id="hint-counter-label" class="text-xs bg-indigo-500/40 px-2 py-0.5 rounded-full">(1/5)</span>
+        </button>
+
+        <!-- Área de Resposta por Texto -->
+        <div class="pt-2 border-t border-slate-800 space-y-2.5">
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="input-guess"
+              autocomplete="off"
+              placeholder="Digite seu palpite..."
+              class="flex-1 bg-slate-800 border border-slate-600/80 text-white placeholder-slate-400 rounded-2xl px-4 py-3.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-400 transition"
+            />
+            <button
+              id="btn-submit-guess"
+              type="button"
+              class="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold px-5 py-3.5 rounded-2xl shadow-lg shadow-emerald-500/25 transition shrink-0"
+            >
+              OK
+            </button>
+          </div>
+
+          <!-- Mensagem de feedback (sem alert) -->
+          <div id="feedback-box" class="hidden rounded-2xl p-3.5 text-sm font-semibold text-center animate-fade-up"></div>
+        </div>
+
+        <!-- Ações secundárias (Modo Jogo de Mesa / Pular) -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button
+            id="btn-show-answer-modal"
+            type="button"
+            class="py-3 px-3 rounded-2xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 active:scale-[0.98] transition"
+          >
+            👁️ Ver / Marcar Acerto
+          </button>
+          <button
+            id="btn-skip-card"
+            type="button"
+            class="py-3 px-3 rounded-2xl text-xs sm:text-sm font-bold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-200 active:scale-[0.98] transition"
+          >
+            ⏭️ Pular Carta
+          </button>
+        </div>
+      </div>
+
+      <!-- Placar Compacto em Tempo Real -->
+      <div class="bg-slate-900/75 backdrop-blur-md border border-slate-700/60 rounded-3xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <span>🏆</span> Placar
+          </h3>
+          <button id="btn-quit-to-lobby" type="button" class="text-xs font-semibold text-slate-400 hover:text-rose-300 transition">
+            Sair da partida
+          </button>
+        </div>
+        <div id="scoreboard-list" class="space-y-1.5"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TELA 3: FIM DE JOGO (Pódio e Ranking)
+         ========================================================= -->
+    <section id="screen-gameover" class="hidden space-y-5 animate-fade-up">
+      <div class="bg-slate-900/85 backdrop-blur-md border border-amber-400/40 rounded-3xl p-6 text-center shadow-2xl relative overflow-hidden">
+        <div class="text-5xl mb-2">👑</div>
+        <p class="text-xs font-bold uppercase tracking-widest text-amber-300">Fim de Jogo!</p>
+        <h2 id="winner-title" class="text-2xl sm:text-3xl font-black text-white mt-1">
+          Vencedor
+        </h2>
+        <p id="winner-subtitle" class="text-sm text-slate-300 mt-1">
+          Com 0 pontos!
+        </p>
+
+        <!-- Ranking Final -->
+        <div id="final-ranking-list" class="mt-5 space-y-2 text-left"></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button
+          id="btn-play-again"
+          type="button"
+          class="w-full py-4 rounded-2xl font-extrabold text-base text-slate-950 bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 hover:brightness-105 active:scale-[0.98] shadow-xl transition"
+        >
+          🔄 Jogar Novamente (mesmos jogadores)
+        </button>
+        <button
+          id="btn-new-lobby"
+          type="button"
+          class="w-full py-3.5 rounded-2xl font-bold text-base bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white active:scale-[0.98] transition"
+        >
+          👥 Nova Partida (editar jogadores)
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- =========================================================
+       MODAL: Revelar Resposta / Marcar quem acertou
+       ========================================================= -->
+  <div id="modal-answer" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl space-y-4 animate-fade-up">
+      <div class="text-center">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Resposta Correta</p>
+        <h3 id="modal-answer-text" class="text-2xl font-black text-amber-300 mt-1">Resposta</h3>
+        <p id="modal-points-info" class="text-xs text-slate-300 mt-1">Quem acertou ganha 5 pontos</p>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs font-semibold text-slate-400 text-center">Toque em quem acertou em voz alta:</p>
+        <div id="modal-players-grid" class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-modal-nobody" type="button" class="py-2.5 rounded-xl text-sm font-bold bg-rose-500/20 border border-rose-400/40 text-rose-200 hover:bg-rose-500/30 transition">
+          Ninguém acertou
+        </button>
+        <button id="btn-modal-close" type="button" class="py-2.5 rounded-xl text-sm font-bold bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700 transition">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT: Banco de 40 Cartas e Lógica do Jogo
+       ========================================================= -->
+  <script>
+    // Banco completo com exatamente 40 cartas (Pessoa, Lugar e Coisa),
+    // cada uma com 5 dicas progressivas (da mais difícil para a mais fácil).
+    const ALL_CARDS = [
+      {
+        categoria: "Pessoa",
+        resposta: "Ayrton Senna",
+        aliases: ["senna", "ayrton"],
+        dicas: [
+          "Comecei minha carreira competitiva aos 13 anos em um kart construído pelo meu pai.",
+          "Fui apelidado de 'Rei de Mônaco' por vencer seis vezes no circuito mais famoso.",
+          "Tive uma das maiores rivalidades da história do esporte com o francês Alain Prost.",
+          "Meu capacete amarelo com listras verdes e azuis virou um símbolo mundial.",
+          "Fui um lendário piloto brasileiro, tricampeão mundial de Fórmula 1."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Torre Eiffel",
+        aliases: ["eiffel"],
+        dicas: [
+          "Fui inaugurada em 1889 para a Exposição Universal e deveria ser desmontada 20 anos depois.",
+          "Sou feita de ferro pudlado e peso mais de 10 mil toneladas.",
+          "Durante décadas fui a estrutura mais alta do mundo, com mais de 300 metros.",
+          "Meu nome vem do engenheiro que projetou minha estrutura metálica em forma de arco.",
+          "Sou o cartão-postal mais famoso de Paris, na França."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Bússola",
+        aliases: ["bussola"],
+        dicas: [
+          "Fui inventada na China antiga há cerca de dois mil anos, inicialmente para rituais.",
+          "Revolucionei as Grandes Navegações ao permitir viagens longe da costa.",
+          "Funciono graças ao campo magnético natural do planeta Terra.",
+          "Costumo mostrar os pontos cardeais com as letras N, S, L e O.",
+          "Sou um instrumento com uma agulha imantada que sempre aponta para o norte."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Pelé",
+        aliases: ["pele", "edson arantes do nascimento", "rei pele"],
+        dicas: [
+          "Nasci em Três Corações, Minas Gerais, em 1940, e ganhei meu apelido na infância.",
+          "Fiz minha estreia em Copas do Mundo com apenas 17 anos, em 1958.",
+          "Joguei quase toda a minha carreira profissional com a camisa de um clube paulista do litoral.",
+          "Sou o único jogador da história a conquistar três Copas do Mundo.",
+          "Fui chamado de 'Rei do Futebol' e imortalizei a camisa 10 do Brasil."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Cristo Redentor",
+        aliases: ["corcovado"],
+        dicas: [
+          "Fui projetado por Heitor da Silva Costa e inaugurado em 12 de outubro de 1931.",
+          "Meu revestimento externo é feito de milhares de triângulos de pedra-sabão.",
+          "Estou a mais de 700 metros acima do nível do mar, no topo do morro do Corcovado.",
+          "Em 2007 fui eleito uma das Sete Maravilhas do Mundo Moderno.",
+          "Sou a famosa estátua de braços abertos no Rio de Janeiro."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Microscópio",
+        aliases: ["microscopio"],
+        dicas: [
+          "Meus primeiros modelos surgiram na Holanda no final do século XVI.",
+          "Antonie van Leeuwenhoek me aprimorou e descobriu seres antes invisíveis.",
+          "Sou essencial na biologia, na medicina e em laboratórios de pesquisa.",
+          "Uso um conjunto de lentes e uma fonte de luz para ampliar imagens.",
+          "Permito enxergar bactérias, células e vírus a olho nu."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Albert Einstein",
+        aliases: ["einstein"],
+        dicas: [
+          "Nasci em Ulm, na Alemanha, em 1879, e trabalhei em um escritório de patentes na Suíça.",
+          "Ganhei o Prêmio Nobel de Física em 1921 pelo efeito fotoelétrico.",
+          "Revolucionei o entendimento sobre espaço, tempo e gravidade.",
+          "Sou famoso por uma foto em que mostro a língua e pelos cabelos brancos despenteados.",
+          "Criei a Teoria da Relatividade e a equação E = mc²."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Machu Picchu",
+        aliases: ["machupicchu"],
+        dicas: [
+          "Fui construída no século XV durante o reinado do imperador Pachacuti.",
+          "Fui redescoberta para o mundo ocidental pelo historiador Hiram Bingham em 1911.",
+          "Minhas pedras foram encaixadas com tanta precisão que não precisam de argamassa.",
+          "Estou localizada a 2.400 metros de altitude na Cordilheira dos Andes.",
+          "Sou a famosa cidade perdida dos Incas no Peru."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Termômetro",
+        aliases: ["termometro"],
+        dicas: [
+          "Galileu Galilei criou uma versão primitiva de mim no final do século XVI.",
+          "Durante muito tempo utilizei mercúrio líquido dentro de um tubo de vidro fino.",
+          "Posso medir valores em graus Celsius, Fahrenheit ou Kelvin.",
+          "Sou muito usado na culinária, na meteorologia e em consultórios médicos.",
+          "Sou o aparelho usado para medir se uma pessoa está com febre."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Santos Dumont",
+        aliases: ["alberto santos dumont", "dumont"],
+        dicas: [
+          "Nasci em Minas Gerais em 1873 e passei grande parte da juventude em Paris.",
+          "Também fiquei famoso por popularizar o relógio de pulso masculino.",
+          "Contornei a Torre Eiffel com um dirigível motorizado em 1901.",
+          "Em 1906, realizei um voo público em Bagatelle com meu famoso biplano.",
+          "Sou o brasileiro conhecido como o 'Pai da Aviação', criador do 14-Bis."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Coliseu",
+        aliases: ["anfiteatro flavio"],
+        dicas: [
+          "Fui construído entre os anos 70 e 80 d.C., durante o Império Romano.",
+          "Meu nome oficial original era Anfiteatro Flaviano.",
+          "Tinha capacidade para cerca de 50 mil espectadores distribuídos em arquibancadas.",
+          "No meu interior ocorriam lutas de gladiadores e espetáculos públicos.",
+          "Sou o monumento histórico mais famoso de Roma, na Itália."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Café",
+        aliases: ["cafe"],
+        dicas: [
+          "Segundo a lenda, fui descoberto na Etiópia por um pastor que notou suas cabras agitadas.",
+          "O Brasil é o maior produtor e exportador mundial de mim há mais de um século.",
+          "Posso ser preparado coado, expresso, prensado ou gelado.",
+          "Contenho uma substância estimulante muito procurada para espantar o sono.",
+          "Sou a bebida escura e aromática mais consumida no café da manhã."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Leonardo da Vinci",
+        aliases: ["da vinci", "leonardo"],
+        dicas: [
+          "Nasci na região da Toscana em 1452 e costumava escrever meus diários ao contrário.",
+          "Desenhei projetos de helicópteros, tanques e paraquedas séculos antes de existirem.",
+          "Pintei um mural famosíssimo em um convento de Milão chamado 'A Última Ceia'.",
+          "Sou o maior ícone do Renascimento italiano como artista e inventor.",
+          "Sou o pintor responsável pela famosa obra 'Mona Lisa'."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Cataratas do Iguaçu",
+        aliases: ["cataratas", "foz do iguacu"],
+        dicas: [
+          "Meu nome tem origem na língua tupi-guarani e significa 'água grande'.",
+          "Sou formada por cerca de 275 quedas d'água em um rio da Bacia do Paraná.",
+          "Minha parte mais impressionante e barulhenta é chamada de Garganta do Diabo.",
+          "Fico bem na fronteira entre o Brasil e a Argentina.",
+          "Sou um dos maiores conjuntos de cachoeiras do mundo, no Paraná."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Violão",
+        aliases: ["violao"],
+        dicas: [
+          "Sou descendente de instrumentos antigos de cordas trazidos da Península Ibérica.",
+          "Meu corpo oco de madeira possui uma abertura circular chamada boca.",
+          "As versões clássicas costumam ter cordas de náilon, enquanto outras usam aço.",
+          "Sou o principal companheiro da MPB, da Bossa Nova e do Sertanejo.",
+          "Sou um instrumento musical acústico com seis cordas."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Marie Curie",
+        aliases: ["curie", "marie sklodowska"],
+        dicas: [
+          "Nasci na Polônia em 1867 e me mudei para estudar física e química em Paris.",
+          "Descobri dois elementos químicos: o polônio e o rádio.",
+          "Sou a única pessoa a ganhar o Prêmio Nobel em duas ciências diferentes.",
+          "Fui a primeira mulher a conquistar um Prêmio Nobel na história.",
+          "Sou a cientista famosa por minhas pesquisas pioneiras sobre radioatividade."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Muralha da China",
+        aliases: ["grande muralha"],
+        dicas: [
+          "Minha construção começou há mais de 2.000 anos e atravessou várias dinastias.",
+          "Fui erguida principalmente para proteger fronteiras contra invasores do norte.",
+          "Ao todo, minhas diferentes seções somam mais de 21 mil quilômetros de extensão.",
+          "Fui feita com pedra, tijolo, terra compactada e madeira.",
+          "Sou a gigantesca fortificação histórica localizada na China."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Relógio de Areia (Ampulheta)",
+        aliases: ["ampulheta", "relogio de areia"],
+        dicas: [
+          "Comecei a ser usada com frequência na Europa durante a Idade Média.",
+          "Fui muito útil em navios porque o balanço do mar não atrapalhava meu funcionamento.",
+          "Sou formada por dois bulbos de vidro conectados por um estreito gargalo.",
+          "Para recomeçar minha contagem, basta me virar de cabeça para baixo.",
+          "Sou o objeto que mede o tempo usando grãos de areia caindo."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Machado de Assis",
+        aliases: ["machado", "joaquim maria machado de assis"],
+        dicas: [
+          "Nasci no Morro do Livramento, no Rio de Janeiro, em 1839, de origem humilde.",
+          "Fui o primeiro presidente e um dos fundadores da Academia Brasileira de Letras.",
+          "Escrevi obras como 'Memórias Póstumas de Brás Cubas' e 'Quincas Borba'.",
+          "Um de meus maiores mistérios literários é se Capitu traiu ou não Bentinho.",
+          "Sou o maior escritor realista brasileiro, autor de 'Dom Casmurro'."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Pirâmides de Gizé",
+        aliases: ["piramides", "piramide de gize", "gize"],
+        dicas: [
+          "Fomos construídas há mais de 4.500 anos para servir como túmulos reais.",
+          "A maior de nós foi erguida em homenagem ao faraó Quéops.",
+          "Ficamos bem próximas à Grande Esfinge, nos arredores do Cairo.",
+          "Somos as únicas sobreviventes das Sete Maravilhas do Mundo Antigo.",
+          "Somos as gigantescas construções triangulares do Egito."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Telescópio",
+        aliases: ["telescopio", "luneta"],
+        dicas: [
+          "Galileu Galilei me apontou para o céu em 1609 e descobriu quatro luas de Júpiter.",
+          "Posso funcionar com lentes de vidro ou com grandes espelhos curvos.",
+          "Versões modernas minhas, como o Hubble e o James Webb, estão no espaço.",
+          "Ajudo astrônomos a estudar galáxias distantes, nebulosas e buracos negros.",
+          "Sou o equipamento usado para observar estrelas e planetas de perto."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Michael Jackson",
+        aliases: ["michael"],
+        dicas: [
+          "Comecei minha carreira ainda criança em um grupo musical com meus irmãos.",
+          "Popularizei passos icônicos como o 'Moonwalk' e a inclinação antigravidade.",
+          "Meu álbum 'Thriller' é o disco mais vendido da história da música.",
+          "Usei uma famosa luva branca brilhante em uma de minhas mãos.",
+          "Sou o artista americano conhecido mundialmente como o 'Rei do Pop'."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Estátua da Liberdade",
+        aliases: ["liberdade"],
+        dicas: [
+          "Fui um presente da França para comemorar os 100 anos da independência americana.",
+          "Minha estrutura interna de ferro foi projetada por Gustave Eiffel.",
+          "Meu revestimento é de cobre, que ficou verde com o tempo por causa da oxidação.",
+          "Seguro uma tocha acesa na mão direita e uma tábua com data na esquerda.",
+          "Sou o monumento símbolo de boas-vindas na entrada de Nova York."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Câmera Fotográfica",
+        aliases: ["camera", "maquina fotografica", "camera fotografica"],
+        dicas: [
+          "Minha ancestral direta era a 'câmara escura', usada até por pintores antigos.",
+          "Durante décadas dependi de rolos de filme que precisavam ser revelados no escuro.",
+          "Hoje estou presente dentro de praticamente todos os celulares modernos.",
+          "Uso um obturador, uma lente e um sensor para capturar a luz.",
+          "Sou o aparelho usado para tirar fotos e registrar memórias."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Isaac Newton",
+        aliases: ["newton"],
+        dicas: [
+          "Nasci na Inglaterra em 1643 e também fui presidente da Casa da Moeda.",
+          "Estudei a decomposição da luz branca em cores usando um prisma de vidro.",
+          "Criei as três leis fundamentais que explicam o movimento dos corpos.",
+          "A lenda mais famosa sobre mim envolve uma fruta caindo de uma árvore.",
+          "Sou o cientista que formulou a Lei da Gravitação Universal."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Floresta Amazônica",
+        aliases: ["amazonia", "amazonas"],
+        dicas: [
+          "Meu território se estende por nove países da América do Sul.",
+          "Cerca de 60% da minha área está localizada dentro do Brasil.",
+          "Produzo os chamados 'rios voadores' que levam chuva para outras regiões.",
+          "Abrigo a maior biodiversidade de plantas e animais terrestres do planeta.",
+          "Sou a maior floresta tropical do mundo."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Xadrez",
+        aliases: ["jogo de xadrez"],
+        dicas: [
+          "Minha origem antiga vem da Índia, onde eu era chamado de Chaturanga.",
+          "Sou disputado em um tabuleiro quadriculado com exatas 64 casas.",
+          "Tenho peças chamadas peão, torre, cavalo, bispo, rainha e rei.",
+          "O movimento do cavalo é famoso por ser feito em formato de 'L'.",
+          "Sou o jogo de estratégia que termina com um 'xeque-mate'."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Frida Kahlo",
+        aliases: ["frida"],
+        dicas: [
+          "Nasci em Coyoacán, em uma casa azul muito famosa que hoje é museu.",
+          "Sofri um grave acidente de ônibus na juventude que marcou toda a minha obra.",
+          "Fui casada com o muralista Diego Rivera em um relacionamento intenso.",
+          "Fiquei famosa pelos meus autorretratos cheios de cor e simbolismo.",
+          "Sou a pintora mexicana ícone das artes, reconhecida pelas sobrancelhas unidas."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Taj Mahal",
+        aliases: ["taj"],
+        dicas: [
+          "Fui construído entre 1632 e 1653 a mando do imperador Shah Jahan.",
+          "Sou um mausoléu erguido em homenagem à esposa favorita do imperador, Mumtaz Mahal.",
+          "Fui construído inteiramente em mármore branco com pedras preciosas incrustadas.",
+          "Estou localizado às margens do rio Yamuna, na cidade de Agra.",
+          "Sou o monumento mais famoso da Índia, símbolo do amor eterno."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Guarda-chuva",
+        aliases: ["guarda chuva", "sombrinha"],
+        dicas: [
+          "Há milhares de anos, versões antigas minhas serviam para proteger do sol na Ásia e no Egito.",
+          "Possuo varetas metálicas articuladas que me permitem dobrar e abrir.",
+          "Meu tecido costuma ser de poliéster ou náilon impermeável.",
+          "Sou um dos objetos mais esquecidos pelas pessoas no transporte público.",
+          "Sou o acessório que você abre na rua quando começa a chover."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Nelson Mandela",
+        aliases: ["mandela", "madiba"],
+        dicas: [
+          "Nasci em 1918 e era carinhosamente chamado pelo nome do meu clã: Madiba.",
+          "Passei 27 anos preso por lutar contra um sistema de segregação racial.",
+          "Recebi o Prêmio Nobel da Paz em 1993 junto com Frederik de Klerk.",
+          "Lidei o fim do regime conhecido como Apartheid sem buscar vingança.",
+          "Tornei-me o primeiro presidente negro da África do Sul."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Deserto do Saara",
+        aliases: ["saara", "sahara"],
+        dicas: [
+          "Meu nome vem de uma palavra árabe que significa 'grande deserto'.",
+          "Tenho uma área quase do tamanho do Brasil ou dos Estados Unidos.",
+          "Apesar do calor extremo de dia, minha temperatura pode cair perto de zero à noite.",
+          "Ocupo grande parte do norte do continente africano.",
+          "Sou o maior deserto quente do mundo."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Piano",
+        aliases: ["piano de cauda"],
+        dicas: [
+          "Fui inventado na Itália por volta do ano 1700 por Bartolomeo Cristofori.",
+          "Meu nome vem da expressão italiana que indica tocar 'suave e forte'.",
+          "Produzo som quando pequenos martelos batem em minhas cordas internas.",
+          "Em meu modelo completo, possuo exatamente 88 teclas brancas e pretas.",
+          "Sou o grande instrumento musical de teclado muito usado em música clássica e jazz."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Charles Darwin",
+        aliases: ["darwin"],
+        dicas: [
+          "Nasci na Inglaterra em 1809 e viajei pelo mundo a bordo do navio HMS Beagle.",
+          "Estudei aves tentilhões e tartarugas gigantes nas Ilhas Galápagos.",
+          "Publiquei em 1859 o livro revolucionário 'A Origem das Espécies'.",
+          "Expliquei como os seres vivos mudam ao longo do tempo por seleção natural.",
+          "Sou o cientista pai da Teoria da Evolução."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Tóquio",
+        aliases: ["toquio", "tokyo"],
+        dicas: [
+          "Antigamente eu era chamada de Edo antes de virar a capital imperial em 1868.",
+          "Meu famoso cruzamento de Shibuya é um dos mais movimentados do planeta.",
+          "Sediarei ou já sediei os Jogos Olímpicos de Verão em 1964 e em 2021.",
+          "Sou a maior região metropolitana do mundo em população.",
+          "Sou a capital futurista e tecnológica do Japão."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Bicicleta",
+        aliases: ["bike", "magrela"],
+        dicas: [
+          "Um dos meus primeiros protótipos no século XIX nem sequer tinha pedais.",
+          "Fui chamada de 'máquina da liberdade' porque dei autonomia de transporte às pessoas.",
+          "Funciono com corrente, coroa, catraca, guidão e dois pneus.",
+          "Sou o meio de transporte da famosa prova francesa Tour de France.",
+          "Sou o veículo de duas rodas movido a pedal."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Fernando Pessoa",
+        aliases: ["pessoa", "alvaro de campos", "ricardo reis", "alberto caeiro"],
+        dicas: [
+          "Nasci em Lisboa em 1888, mas fui criado na África do Sul e escrevia bem em inglês.",
+          "Publiquei apenas um livro em português em vida, chamado 'Mensagem'.",
+          "Sou autor da célebre frase: 'Tudo vale a pena se a alma não é pequena'.",
+          "Criei vários heterônimos com vidas e estilos próprios, como Alberto Caeiro.",
+          "Sou o poeta português famoso por ter 'vários escritores dentro de si'."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Grand Canyon",
+        aliases: ["canyon", "gran canyon"],
+        dicas: [
+          "Fui esculpido ao longo de milhões de anos pela erosão de um grande rio.",
+          "Tenho cerca de 446 quilômetros de comprimento e até 1,8 km de profundidade.",
+          "Minhas paredes mostram camadas coloridas de rochas de diferentes eras geológicas.",
+          "Fico no estado do Arizona e recebo milhões de turistas todos os anos.",
+          "Sou o gigantesco desfiladeiro natural dos Estados Unidos."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Semáforo",
+        aliases: ["semaforo", "farol", "sinaleira", "sinal de transito"],
+        dicas: [
+          "Meu primeiro modelo foi instalado em Londres em 1868 e funcionava a gás.",
+          "No começo do século XX ganhei versões elétricas nos Estados Unidos.",
+          "Organizo cruzamentos para evitar acidentes entre motoristas e pedestres.",
+          "Normalmente fico pendurado ou fixado em postes nas esquinas.",
+          "Sou o sinal de trânsito com luzes vermelha, amarela e verde."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Tarsila do Amaral",
+        aliases: ["tarsila"],
+        dicas: [
+          "Nasci em Capivari, no interior de São Paulo, em 1886, e estudei arte em Paris.",
+          "Fiz parte do famoso 'Grupo dos Cinco' do modernismo brasileiro.",
+          "Fui um dos principais nomes por trás do Movimento Antropofágico.",
+          "Pintei um quadro em 1928 para dar de presente ao meu marido Oswald de Andrade.",
+          "Sou a pintora brasileira autora da famosa obra 'Abaporu'."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "William Shakespeare",
+        aliases: ["shakespeare", "willian shakespeare"],
+        dicas: [
+          "Nasci em Stratford-upon-Avon em 1564 e fui sócio do teatro Globe em Londres.",
+          "Escrevi mais de 150 sonetos e dezenas de peças entre tragédias e comédias.",
+          "Criei a famosa frase 'Ser ou não ser, eis a questão' na peça Hamlet.",
+          "Sou o autor de 'Macbeth', 'Otelo' e 'Sonho de uma Noite de Verão'.",
+          "Sou o maior dramaturgo inglês, criador de 'Romeu e Julieta'."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Veneza",
+        aliases: ["veneza italia"],
+        dicas: [
+          "Sou construída sobre mais de cem pequenas ilhas em uma lagoa rasa.",
+          "Meus edifícios são sustentados por milhões de estacas de madeira submersas.",
+          "Meu Grande Canal tem formato de 'S' e é cortado por pontes famosas como a de Rialto.",
+          "Sou célebre pelo meu tradicional Carnaval com máscaras elaboradas.",
+          "Sou a cidade italiana onde as ruas são canais percorridos por gôndolas."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Geladeira",
+        aliases: ["refrigerador", "frigobar"],
+        dicas: [
+          "Antes da minha invenção, as pessoas usavam caixas de gelo ou sal para conservar alimentos.",
+          "Funciono por meio de um gás refrigerante que circula em um compressor e serpentina.",
+          "Costumo ter uma parte mais fria chamada congelador ou freezer.",
+          "Minha porta geralmente tem compartimentos para ovos, leite e garrafas.",
+          "Sou o eletrodoméstico da cozinha que mantém a comida e a bebida bem geladas."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Cleópatra",
+        aliases: ["cleopatra", "rainha cleopatra"],
+        dicas: [
+          "Fui a última governante ativa da dinastia ptolemaica, falando vários idiomas.",
+          "Apesar de governar o Egito, minha família tinha origem grega.",
+          "Tive alianças políticas e romances com Júlio César e Marco Antônio.",
+          "Fiquei famosa na história pela minha inteligência diplomática e beleza lendária.",
+          "Sou a mais célebre rainha do Egito Antigo."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Fernando de Noronha",
+        aliases: ["noronha", "ilha de fernando de noronha"],
+        dicas: [
+          "Sou um arquipélago vulcânico formado por 21 ilhas e ilhotas no Oceano Atlântico.",
+          "Durante parte da minha história, servi como presídio político.",
+          "Abrigo a famosa Baía do Sancho, eleita várias vezes uma das melhores praias do mundo.",
+          "Fico a mais de 350 quilômetros da costa de Pernambuco e do Rio Grande do Norte.",
+          "Sou o paraíso ecológico brasileiro famoso pelos golfinhos-rotadores e pelo Morro Dois Irmãos."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Fósforo",
+        aliases: ["fosforo", "palito de fosforo"],
+        dicas: [
+          "Fui inventado no século XIX pelo químico inglês John Walker.",
+          "Minha ponta contém substâncias químicas que reagem com o atrito.",
+          "Venho guardado dentro de uma pequena caixinha com uma lixa lateral.",
+          "Quando sou riscado, produzo uma chama rápida por alguns segundos.",
+          "Sou um palito usado para acender o fogão ou velas."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Steve Jobs",
+        aliases: ["jobs", "steven jobs"],
+        dicas: [
+          "Abri minha primeira empresa na garagem da casa dos meus pais na Califórnia.",
+          "Fui cofundador do estúdio de animação Pixar, responsável por Toy Story.",
+          "Era famoso por usar quase sempre camiseta preta de gola alta e calça jeans.",
+          "Revolucionei a música digital com o lançamento do iPod e do iTunes.",
+          "Fui o cofundador da Apple, criador do iPhone e do Mac."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Acrópole de Atenas",
+        aliases: ["acropole", "atenas", "partenon"],
+        dicas: [
+          "Meu nome vem do grego e significa literalmente 'cidade alta'.",
+          "Fui reconstruída no século V a.C. sob a liderança de Péricles.",
+          "Em meu topo fica o Partenon, um templo dedicado à deusa da sabedoria.",
+          "Sou um dos maiores símbolos da democracia e da filosofia clássica.",
+          "Sou o complexo arqueológico mais famoso de Atenas, na Grécia."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Avião",
+        aliases: ["aviao", "aeronave", "jato"],
+        dicas: [
+          "Meu funcionamento se baseia no princípio de sustentação das asas, estudado por Bernoulli.",
+          "Fui aperfeiçoado rapidamente durante a Primeira e a Segunda Guerra Mundial.",
+          "Preciso de uma longa pista de decolagem e pouso em um aeroporto.",
+          "Sou equipado com uma 'caixa-preta' que registra dados de voo e conversas da cabine.",
+          "Sou o principal meio de transporte aéreo para viagens internacionais."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Mickey Mouse",
+        aliases: ["mickey", "rato mickey"],
+        dicas: [
+          "Minha estreia oficial aconteceu em 1928 no curta-metragem 'Steamboat Willie'.",
+          "Originalmente, meu criador pensou em me chamar de Mortimer.",
+          "Tenho um cachorro fiel chamado Pluto e uma namorada chamada Minnie.",
+          "Minhas três marcas registradas são as luvas brancas, o short vermelho e os sapatos amarelos.",
+          "Sou o camundongo mais famoso do mundo, símbolo da Disney."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Pão de Açúcar",
+        aliases: ["pao de acucar", "bondinho"],
+        dicas: [
+          "Sou um morro monolítico feito de granito e gnaisse com 396 metros de altura.",
+          "Meu nome vem dos blocos cônicos usados para transportar açúcar na época colonial.",
+          "Fico bem na entrada da Baía de Guanabara, no bairro da Urca.",
+          "Os turistas chegam ao meu topo através de um famoso teleférico de vidro.",
+          "Sou o cartão-postal carioca ligado pelo Bondinho no Rio de Janeiro."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Bumerangue",
+        aliases: ["boomerang"],
+        dicas: [
+          "Sou um objeto muito antigo associado principalmente aos povos aborígenes da Austrália.",
+          "Originalmente, alguns modelos meus eram usados para caça e não voltavam.",
+          "Meu formato curvo ou em 'V' funciona como uma pequena asa girando no ar.",
+          "Preciso ser arremessado em um ângulo específico para fazer a curva completa.",
+          "Sou o objeto famoso por voltar para a mão de quem me jogou."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Ludwig van Beethoven",
+        aliases: ["beethoven"],
+        dicas: [
+          "Nasci em Bonn, na Alemanha, em 1770, e fui um dos maiores gênios da música.",
+          "Mesmo perdendo progressivamente a audição, continuei compondo obras-primas.",
+          "Minha Nona Sinfonia inclui o famoso coro 'Ode à Alegria'.",
+          "Uma de minhas peças mais tocadas ao piano é 'Für Elise'.",
+          "Sou o compositor clássico famoso pela Quinta Sinfonia (tã-tã-tã-tããã)."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Vaticano",
+        aliases: ["cidade do vaticano"],
+        dicas: [
+          "Sou totalmente cercado por uma única cidade europeia: Roma.",
+          "Minha segurança é feita tradicionalmente pela colorida Guarda Suíça.",
+          "Abrigo a Capela Sistina, cujo teto foi pintado por Michelangelo.",
+          "Sou o menor país independente do mundo em área e população.",
+          "Sou a sede oficial da Igreja Católica e residência do Papa."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Lâmpada",
+        aliases: ["lampada", "lampada eletrica"],
+        dicas: [
+          "No final do século XIX, Thomas Edison tornou meu uso prático e comercial.",
+          "Durante muito tempo, meu modelo mais comum tinha um fino filamento de tungstênio.",
+          "Hoje, minhas versões mais econômicas usam tecnologia LED.",
+          "Fico rosqueada em bocais no teto, em abajures ou em postes de rua.",
+          "Sou o objeto que você acende no interruptor para iluminar um cômodo."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Amelia Earhart",
+        aliases: ["amelia", "earhart"],
+        dicas: [
+          "Nasci nos Estados Unidos em 1897 e comecei a ter aulas de voo nos anos 1920.",
+          "Em 1932, fiz um voo solo que entrou para a história da aviação mundial.",
+          "Desapareci misteriosamente no Oceano Pacífico em 1937 ao tentar dar a volta ao mundo.",
+          "Lutei pela igualdade de oportunidades para mulheres na aviação.",
+          "Fui a primeira mulher a atravessar o Oceano Atlântico voando sozinha."
+        ]
+      },
+      {
+        categoria: "Lugar",
+        resposta: "Patagônia",
+        aliases: ["patagonia"],
+        dicas: [
+          "Meu território é dividido entre o sul da Argentina e o sul do Chile.",
+          "Sou famosa por ventos fortes, montanhas pontiagudas e glaciares gigantes.",
+          "Abrigo o famoso Parque Nacional Torres del Paine e a geleira Perito Moreno.",
+          "Meu nome vem de lendas contadas pelos navegadores sobre gigantes da região.",
+          "Sou a região fria de natureza selvagem no extremo sul da América do Sul."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Dominó",
+        aliases: ["domino", "jogo de domino"],
+        dicas: [
+          "Surgi na China há cerca de mil anos antes de ficar popular na Europa.",
+          "Meu conjunto tradicional possui exatamente 28 peças retangulares.",
+          "Cada peça é dividida ao meio por uma linha e marcada com pontos de 0 a 6.",
+          "Uma das jogadas mais satisfatórias é derrubar várias peças enfileiradas.",
+          "Sou um jogo de mesa clássico onde ganha quem ficar sem pedras na mão."
+        ]
+      },
+      {
+        categoria: "Pessoa",
+        resposta: "Vincent van Gogh",
+        aliases: ["van gogh", "vincent", "vangogh"],
+        dicas: [
+          "Nasci na Holanda em 1853 e só comecei a pintar seriamente na vida adulta.",
+          "Escrevi centenas de cartas emocionantes para o meu irmão Theo.",
+          "Pintei telas vibrantes como 'Os Girassóis' e 'O Quarto em Arles'.",
+          "Em vida vendi pouquíssimas obras, mas hoje meus quadros valem fortunas.",
+          "Sou o pintor famoso por 'A Noite Estrelada' e por ter cortado parte da própria orelha."
+        ]
+      },
+      {
+        categoria: "Coisa",
+        resposta: "Pára-quedas",
+        aliases: ["paraquedas", "para quedas", "para-quedas"],
+        dicas: [
+          "Um dos meus primeiros esboços foi desenhado por Leonardo da Vinci no século XV.",
+          "Funciono criando grande resistência do ar para diminuir a velocidade de queda.",
+          "Sou feito de tecidos leves e super resistentes, como o náilon.",
+          "Sou indispensável para esportes radicais de salto e missões militares aéreas.",
+          "Sou o equipamento que se abre no céu para alguém descer de avião em segurança."
+        ]
+      }
+    ];
+    // Utilitário para normalizar texto (ignora acentos, pontuação, espaços extras e artigos iniciais)
+    function normalizeText(str, stripArticle = false) {
+      let clean = String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (stripArticle) {
+        clean = clean.replace(/^(o|a|os|as|um|uma|uns|umas)\s+/, '').trim();
+      }
+      return clean;
+    }
+
+    // Calcula a distância de Levenshtein (quantidade mínima de edições entre duas strings)
+    function levenshteinDistance(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,       // remoção
+            dp[i][j - 1] + 1,       // inserção
+            dp[i - 1][j - 1] + cost // substituição
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    // Tolerância de erros baseada no tamanho da palavra/nome
+    function getAllowedErrors(targetLength) {
+      if (targetLength <= 3) return 0;
+      if (targetLength <= 6) return 1;
+      if (targetLength <= 11) return 2;
+      return 3;
+    }
+
+    // Verifica palpite aceitando aliases, ignorando artigos e tolerando pequenos erros de digitação
+    function evaluateGuess(guessRaw, card) {
+      const guessClean = normalizeText(guessRaw, true);
+      if (!guessClean) return { matched: false, usedTypoTolerance: false };
+
+      const candidates = [card.resposta, ...(card.aliases || [])]
+        .map(ans => normalizeText(ans, true))
+        .filter(Boolean);
+
+      // 1) Correspondência exata após normalização (sem acentos/artigos)
+      if (candidates.includes(guessClean)) {
+        return { matched: true, usedTypoTolerance: false };
+      }
+
+      // 2) Correspondência aproximada por distância de Levenshtein
+      for (const candidate of candidates) {
+        const maxErrors = getAllowedErrors(candidate.length);
+        if (maxErrors > 0 && levenshteinDistance(guessClean, candidate) <= maxErrors) {
+          return { matched: true, usedTypoTolerance: true };
+        }
+      }
+
+      return { matched: false, usedTypoTolerance: false };
+    }
+
+    // Embaralhamento Fisher-Yates
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Alterna entre telas
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.add('hidden'));
+      screens[name].classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Calcula pontos com base nas dicas abertas (1->5, 2->4, 3->3, 4->2, 5->1)
+    function getPointsForHints(hints) {
+      return Math.max(1, 6 - hints);
+    }
+
+    // Estilo de badge por categoria
+    function getCategoryStyle(category) {
+      if (category === 'Pessoa') {
+        return {
+          emoji: '🧑',
+          cls: 'bg-pink-500/20 text-pink-200 border-pink-400/40'
+        };
+      }
+      if (category === 'Lugar') {
+        return {
+          emoji: '🌍',
+          cls: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/40'
+        };
+      }
+      return {
+        emoji: '🧩',
+        cls: 'bg-amber-500/20 text-amber-200 border-amber-400/40'
+      };
+    }
+
+    /* =========================================================
+       LOBBY: Cadastro de Jogadores e Configuração
+       ========================================================= */
+    const inputPlayerName = document.getElementById('input-player-name');
+    const btnAddPlayer = document.getElementById('btn-add-player');
+    const lobbyPlayerList = document.getElementById('lobby-player-list');
+    const lobbyEmptyHint = document.getElementById('lobby-empty-hint');
+    const playerCountBadge = document.getElementById('player-count-badge');
+    const btnStartGame = document.getElementById('btn-start-game');
+
+    function renderLobbyPlayers() {
+      lobbyPlayerList.innerHTML = '';
+      const count = state.players.length;
+      playerCountBadge.textContent = `${count} ${count === 1 ? 'adicionado' : 'adicionados'}`;
+      lobbyEmptyHint.classList.toggle('hidden', count > 0);
+      btnStartGame.disabled = count === 0;
+
+      state.players.forEach((p, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between bg-slate-800/80 border border-slate-700/70 rounded-2xl px-4 py-2.5 animate-fade-up';
+        li.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-7 h-7 rounded-full bg-indigo-600/40 border border-indigo-400/40 text-indigo-200 text-xs font-bold flex items-center justify-center shrink-0">
+              ${idx + 1}
+            </span>
+            <span class="font-semibold text-white truncate">${escapeHtml(p.name)}</span>
+          </div>
+          <button
+            type="button"
+            data-remove-id="${p.id}"
+            class="text-xs font-bold text-rose-300 hover:text-rose-200 bg-rose-500/15 hover:bg-rose-500/25 px-3 py-1.5 rounded-xl transition shrink-0"
+          >
+            Remover
+          </button>
+        `;
+        lobbyPlayerList.appendChild(li);
+      });
+
+      // Eventos de remoção
+      lobbyPlayerList.querySelectorAll('[data-remove-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-remove-id');
+          state.players = state.players.filter(p => p.id !== id);
+          renderLobbyPlayers();
+        });
+      });
+    }
+
+    function addPlayer() {
+      const raw = inputPlayerName.value.trim();
+      if (!raw) return;
+
+      const exists = state.players.some(p => normalizeText(p.name) === normalizeText(raw));
+      if (exists) {
+        inputPlayerName.value = '';
+        inputPlayerName.placeholder = 'Esse nome já foi adicionado!';
+        setTimeout(() => (inputPlayerName.placeholder = 'Digite o nome do jogador...'), 1800);
+        return;
+      }
+
+      state.players.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: raw,
+        score: 0
+      });
+      inputPlayerName.value = '';
+      inputPlayerName.focus();
+      renderLobbyPlayers();
+    }
+
+    btnAddPlayer.addEventListener('click', addPlayer);
+    inputPlayerName.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addPlayer();
+      }
+    });
+
+    // Seleção de duração da partida
+    document.querySelectorAll('.round-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedRounds = Number(btn.getAttribute('data-rounds'));
+        document.querySelectorAll('.round-btn').forEach(b => {
+          b.className = 'round-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-slate-700 bg-slate-800 text-slate-300 transition';
+        });
+        btn.className = 'round-btn py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-indigo-400 bg-indigo-600 text-white shadow-md transition';
+      });
+    });
+
+    function startNewMatch() {
+      if (state.players.length === 0) return;
+      state.shuffle = document.getElementById('toggle-shuffle').checked;
+      state.players.forEach(p => (p.score = 0));
+
+      const baseDeck = state.shuffle ? shuffleArray(ALL_CARDS) : [...ALL_CARDS];
+    function awardPointsAndAdvance(playerObj, pts, answerText, hadTypo = false) {
+      state.isCardLocked = true;
+      playerObj.score += pts;
+      const msg = hadTypo
+        ? `🎉 ${playerObj.name} acertou! (Grafia correta: "${answerText}") +${pts} ${pts === 1 ? 'pt' : 'pts'}`
+        : `🎉 ${playerObj.name} acertou! Era "${answerText}" (+${pts} ${pts === 1 ? 'pt' : 'pts'})`;
+      showFeedback(msg, 'success');
+      renderScoreboard();
+      setTimeout(advanceCard, 1900);
+    }
+
+    btnStartGame.addEventListener('click', startNewMatch);
+
+    /* =========================================================
+       TELA DE JOGO
+       ========================================================= */
+    const gameProgressText = document.getElementById('game-progress-text');
+    const gameProgressBar = document.getElementById('game-progress-bar');
+    const gamePointsBadge = document.getElementById('game-points-badge');
+    const currentPlayerName = document.getElementById('current-player-name');
+    const currentCategoryBadge = document.getElementById('current-category-badge');
+    const cardCategoryTitle = document.getElementById('card-category-title');
+    const hintsContainer = document.getElementById('hints-container');
+    const btnRevealHint = document.getElementById('btn-reveal-hint');
+    const hintCounterLabel = document.getElementById('hint-counter-label');
+    const inputGuess = document.getElementById('input-guess');
+    const btnSubmitGuess = document.getElementById('btn-submit-guess');
+    const feedbackBox = document.getElementById('feedback-box');
+    const scoreboardList = document.getElementById('scoreboard-list');
+
+    function renderGameScreen() {
+      if (state.currentCardIdx >= state.deck.length) {
+        finishGame();
+        return;
+      }
+
+      const card = state.deck[state.currentCardIdx];
+      const total = state.deck.length;
+      const currentNum = state.currentCardIdx + 1;
+      const pts = getPointsForHints(state.hintsRevealed);
+      const catStyle = getCategoryStyle(card.categoria);
+
+      // Progresso
+      gameProgressText.textContent = `Carta ${currentNum} de ${total}`;
+      gameProgressBar.style.width = `${Math.round((currentNum / total) * 100)}%`;
+      gamePointsBadge.textContent = `Valendo ${pts} ${pts === 1 ? 'pt' : 'pts'}`;
+
+      // Jogador da vez
+      const activePlayer = state.players[state.currentPlayerIdx];
+      currentPlayerName.textContent = activePlayer ? activePlayer.name : 'Jogador';
+
+      // Categoria
+      currentCategoryBadge.textContent = `${catStyle.emoji} ${card.categoria}`;
+      currentCategoryBadge.className = `text-xs font-bold px-3 py-1 rounded-full border shrink-0 ml-2 ${catStyle.cls}`;
+      cardCategoryTitle.textContent = `${catStyle.emoji} ${card.categoria}`;
+
+      // Dicas visíveis
+      hintsContainer.innerHTML = '';
+      for (let i = 0; i < state.hintsRevealed; i++) {
+        const div = document.createElement('div');
+        div.className = 'flex items-start gap-3 bg-slate-800/85 border border-slate-700/80 rounded-2xl p-3.5 animate-fade-up';
+        div.innerHTML = `
+          <span class="w-6 h-6 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+            ${i + 1}
+          </span>
+          <p class="text-sm sm:text-base text-slate-100 leading-snug">${escapeHtml(card.dicas[i])}</p>
+        `;
+        hintsContainer.appendChild(div);
+      }
+
+      // Botão revelar próxima dica
+      const allOpen = state.hintsRevealed >= 5;
+      btnRevealHint.disabled = allOpen || state.isCardLocked;
+      btnRevealHint.classList.toggle('opacity-50', allOpen);
+      hintCounterLabel.textContent = `(${state.hintsRevealed}/5)`;
+      btnRevealHint.firstElementChild.textContent = allOpen
+        ? 'Todas as 5 dicas abertas'
+        : '💡 Revelar próxima dica';
+
+      // Controles de palpite
+      inputGuess.disabled = state.isCardLocked;
+      btnSubmitGuess.disabled = state.isCardLocked;
+
+      renderScoreboard();
+    }
+
+    function renderScoreboard() {
+      const sorted = [...state.players].sort((a, b) => b.score - a.score);
+      scoreboardList.innerHTML = '';
+      sorted.forEach((p, idx) => {
+        const isCurrent = state.players[state.currentPlayerIdx]?.id === p.id;
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between px-3.5 py-2 rounded-2xl border text-sm transition ${
+          isCurrent
+            ? 'bg-indigo-600/20 border-indigo-400/40 text-white'
+            : 'bg-slate-800/50 border-slate-700/40 text-slate-300'
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-bold text-xs w-5 text-center ${idx === 0 ? 'text-amber-300' : 'text-slate-400'}">
+              ${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}º`}
+            </span>
+            <span class="font-semibold truncate">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="font-extrabold text-amber-300 shrink-0">${p.score} pts</span>
+        `;
+        scoreboardList.appendChild(row);
+      });
+    }
+
+    function showFeedback(message, type) {
+      feedbackBox.classList.remove('hidden', 'bg-emerald-500/20', 'text-emerald-200', 'border-emerald-400/40', 'bg-rose-500/20', 'text-rose-200', 'border-rose-400/40', 'bg-amber-500/20', 'text-amber-200', 'border-amber-400/40', 'border');
+      feedbackBox.classList.add('border');
+      if (type === 'success') {
+        feedbackBox.classList.add('bg-emerald-500/20', 'text-emerald-200', 'border-emerald-400/40');
+      } else if (type === 'error') {
+        feedbackBox.classList.add('bg-rose-500/20', 'text-rose-200', 'border-rose-400/40');
+      } else {
+        feedbackBox.classList.add('bg-amber-500/20', 'text-amber-200', 'border-amber-400/40');
+      }
+      feedbackBox.textContent = message;
+    }
+
+    function clearFeedback() {
+      feedbackBox.classList.add('hidden');
+      feedbackBox.textContent = '';
+    }
+
+    function advanceCard() {
+      state.currentCardIdx++;
+      state.hintsRevealed = 1;
+      state.isCardLocked = false;
+      state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+      inputGuess.value = '';
+      clearFeedback();
+      renderGameScreen();
+    }
+
+    function awardPointsAndAdvance(playerObj, pts, answerText) {
+      state.isCardLocked = true;
+      playerObj.score += pts;
+      showFeedback(`🎉 ${playerObj.name} acertou! Era "${answerText}" (+${pts} ${pts === 1 ? 'pt' : 'pts'})`, 'success');
+      renderScoreboard();
+      setTimeout(advanceCard, 1700);
+    }
+
+    // Revelar próxima dica
+    btnRevealHint.addEventListener('click', () => {
+      if (state.hintsRevealed < 5 && !state.isCardLocked) {
+        state.hintsRevealed++;
+        clearFeedback();
+        renderGameScreen();
+      }
+    });
+
+    // Verificar palpite digitado
+    function checkGuess() {
+      if (state.isCardLocked) return;
+      const guessRaw = inputGuess.value.trim();
+      if (!guessRaw) return;
+
+      const card = state.deck[state.currentCardIdx];
+      const result = evaluateGuess(guessRaw, card);
+      const currentPlayer = state.players[state.currentPlayerIdx];
+
+      if (result.matched) {
+        const pts = getPointsForHints(state.hintsRevealed);
+        awardPointsAndAdvance(currentPlayer, pts, card.resposta, result.usedTypoTolerance);
+      } else {
+        inputGuess.value = '';
+        if (state.players.length > 1) {
+          state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+          const nextPlayer = state.players[state.currentPlayerIdx];
+          showFeedback(`❌ Não era isso! Vez de ${nextPlayer.name}.`, 'error');
+        } else {
+          showFeedback('❌ Palpite incorreto! Tente outra vez ou abra uma dica.', 'error');
+        }
+        renderGameScreen();
+      }
+    }
+
+    btnSubmitGuess.addEventListener('click', checkGuess);
+    inputGuess.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        checkGuess();
+      }
+    });
+
+    // Pular carta
+    document.getElementById('btn-skip-card').addEventListener('click', () => {
+      if (state.isCardLocked) return;
+      const card = state.deck[state.currentCardIdx];
+      state.isCardLocked = true;
+      showFeedback(`⏭️ Pulada! A resposta era: "${card.resposta}".`, 'warning');
+      setTimeout(advanceCard, 1700);
+    });
+
+    // Sair da partida de volta ao lobby
+    document.getElementById('btn-quit-to-lobby').addEventListener('click', () => {
+      showScreen('lobby');
+    });
+
+    /* =========================================================
+       MODAL: Ver Resposta / Marcar quem acertou (Estilo Mesa)
+       ========================================================= */
+    const modalAnswer = document.getElementById('modal-answer');
+    const modalAnswerText = document.getElementById('modal-answer-text');
+    const modalPointsInfo = document.getElementById('modal-points-info');
+    const modalPlayersGrid = document.getElementById('modal-players-grid');
+
+    document.getElementById('btn-show-answer-modal').addEventListener('click', () => {
+      if (state.isCardLocked) return;
+      const card = state.deck[state.currentCardIdx];
+      const pts = getPointsForHints(state.hintsRevealed);
+
+      modalAnswerText.textContent = card.resposta;
+      modalPointsInfo.textContent = `Quem acertou ganha +${pts} ${pts === 1 ? 'ponto' : 'pontos'}`;
+      modalPlayersGrid.innerHTML = '';
+
+      state.players.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'py-2.5 px-3 rounded-xl text-sm font-bold bg-indigo-600/30 hover:bg-emerald-500 hover:text-slate-950 border border-indigo-400/40 text-white truncate transition';
+        btn.textContent = p.name;
+        btn.addEventListener('click', () => {
+          closeModal();
+          awardPointsAndAdvance(p, pts, card.resposta);
+        });
+        modalPlayersGrid.appendChild(btn);
+      });
+
+      modalAnswer.classList.remove('hidden');
+      modalAnswer.classList.add('flex');
+    });
+
+    function closeModal() {
+      modalAnswer.classList.add('hidden');
+      modalAnswer.classList.remove('flex');
+    }
+
+    document.getElementById('btn-modal-close').addEventListener('click', closeModal);
+    document.getElementById('btn-modal-nobody').addEventListener('click', () => {
+      closeModal();
+      const card = state.deck[state.currentCardIdx];
+      state.isCardLocked = true;
+      showFeedback(`Ninguém acertou! A resposta era "${card.resposta}".`, 'warning');
+      setTimeout(advanceCard, 1500);
+    });
+
+    /* =========================================================
+       FIM DE JOGO E CONFETES
+       ========================================================= */
+    function finishGame() {
+      const sorted = [...state.players].sort((a, b) => b.score - a.score);
+      const topScore = sorted[0]?.score ?? 0;
+      const winners = sorted.filter(p => p.score === topScore);
+
+      const winnerTitle = document.getElementById('winner-title');
+      const winnerSubtitle = document.getElementById('winner-subtitle');
+      const finalRankingList = document.getElementById('final-ranking-list');
+
+      if (winners.length > 1) {
+        winnerTitle.textContent = `Empate! ${winners.map(w => w.name).join(' e ')}`;
+        winnerSubtitle.textContent = `Todos terminaram com ${topScore} pontos!`;
+      } else {
+        winnerTitle.textContent = winners[0] ? winners[0].name : 'Fim de partida';
+        winnerSubtitle.textContent = `Campeão(ã) com ${topScore} ${topScore === 1 ? 'ponto' : 'pontos'}!`;
+      }
+
+      finalRankingList.innerHTML = '';
+      sorted.forEach((p, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}º`;
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between px-4 py-3 rounded-2xl border ${
+          p.score === topScore
+            ? 'bg-amber-400/15 border-amber-400/40 text-white'
+            : 'bg-slate-800/70 border-slate-700/60 text-slate-200'
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-lg shrink-0">${medal}</span>
+            <span class="font-bold truncate">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="font-black text-amber-300 shrink-0">${p.score} pts</span>
+        `;
+        finalRankingList.appendChild(row);
+      });
+
+      showScreen('gameover');
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      const colors = ['#facc15', '#f472b6', '#60a5fa', '#34d399', '#fb923c', '#c084fc'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = `${2.2 + Math.random() * 2.2}s`;
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4800);
+      }
+    }
+
+    document.getElementById('btn-play-again').addEventListener('click', startNewMatch);
+    document.getElementById('btn-new-lobby').addEventListener('click', () => {
+      renderLobbyPlayers();
+      showScreen('lobby');
+    });
+
+    // Segurança contra XSS ao exibir nomes/textos
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Inicialização
+    renderLobbyPlayers();
+  </script>
+</body>
+</html>
